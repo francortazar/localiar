@@ -49,6 +49,19 @@ export default function LoginPage() {
 router.push("/");
   }
 
+ async function ingresarConGoogle() {
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${window.location.origin}/registro?google=1`,
+    },
+  });
+
+  if (error) {
+    alert(error.message);
+  }
+}
+
   return (
     <main
       style={{
@@ -122,6 +135,21 @@ router.push("/");
           }}
         >
           Ingresar
+        </button>
+
+                <button
+          onClick={ingresarConGoogle}
+          style={{
+            background: "white",
+            color: "#222",
+            border: "none",
+            borderRadius: "12px",
+            padding: "14px",
+            fontWeight: "bold",
+            cursor: "pointer",
+          }}
+        >
+          Continuar con Google
         </button>
 
         <Link
