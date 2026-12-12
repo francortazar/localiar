@@ -16,6 +16,12 @@ const [descripcion, setDescripcion] = useState("");
 const [provincia, setProvincia] = useState("");
 const [ciudad, setCiudad] = useState("");
 const [direccion, setDireccion] = useState("");
+
+const [ciudadesDisponibles, setCiudadesDisponibles] = useState<
+  { id: string; nombre: string }[]
+>([]);
+const [cargandoCiudades, setCargandoCiudades] = useState(false);
+const [errorCiudades, setErrorCiudades] = useState("");
     const hoy = new Date();
     const [aliasPago, setAliasPago] = useState("");
     const [categoriasDisponibles, setCategoriasDisponibles] = useState<
@@ -88,6 +94,7 @@ useEffect(() => {
   cargarCategorias();
 }, []);
 
+
 useEffect(() => {
   async function cargarProvincias() {
     const data = await obtenerProvincias();
@@ -96,6 +103,72 @@ useEffect(() => {
 
   cargarProvincias();
 }, []);
+
+
+
+  
+
+useEffect(() => {
+  let cancelado = false;
+
+  async function cargarCiudades() {
+    setCiudad("");
+    setCiudadesDisponibles([]);
+    setErrorCiudades("");
+
+    if (!provincia) {
+      setCargandoCiudades(false);
+      return;
+    }
+
+    setCargandoCiudades(true);
+
+    try {
+      const { data, error } = await supabase
+        .from("localities")
+        .select("id, nombre")
+        .eq("provincia", provincia)
+        .order("nombre");
+
+      if (error) throw error;
+
+      if (cancelado) return;
+
+      const localidades = (data ?? []).map((localidad) => ({
+        id: String(localidad.id),
+        nombre: localidad.nombre,
+      }));
+
+      setCiudadesDisponibles(localidades);
+
+      if (localidades.length === 0) {
+        setErrorCiudades(
+          "No se encontraron localidades para esta provincia."
+        );
+      }
+    } catch (error) {
+      console.error("Error al cargar localidades:", error);
+
+      if (!cancelado) {
+        setErrorCiudades(
+          "No se pudieron cargar las localidades. Intentá nuevamente."
+        );
+      }
+    } finally {
+      if (!cancelado) {
+        setCargandoCiudades(false);
+      }
+    }
+  }
+
+  cargarCiudades();
+
+  return () => {
+    cancelado = true;
+  };
+}, [provincia]);
+
+
 
 useEffect(() => {
   async function cargarUsuario() {
@@ -166,6 +239,27 @@ if (aliasPago.trim().length === 0) {
     return;
   }
 
+
+  // Obtener coordenadas de la dirección
+  const respuestaUbicacion = await fetch(
+    `/api/geocode?${new URLSearchParams({
+      direccion,
+      ciudad,
+      provincia,
+    })}`
+  );
+
+  const ubicacion = await respuestaUbicacion.json();
+
+  if (!respuestaUbicacion.ok) {
+    alert(
+      ubicacion.error ||
+      "No se pudo encontrar la ubicación. Revisá la dirección."
+    );
+    return;
+  }
+
+
  const { data, error } =
   await supabase
     .from("publications")
@@ -174,9 +268,11 @@ if (aliasPago.trim().length === 0) {
   owner_id: user.id,
   titulo,
   descripcion,
-  provincia,
+    provincia,
   ciudad,
   direccion,
+  latitud: ubicacion.latitud,
+  longitud: ubicacion.longitud,
   alias_pago: aliasPago.trim(),
   precio_dia:
     Number(
@@ -448,15 +544,32 @@ onChange={(e) =>
         <div>
           <label>Ciudad *</label>
 
-          <input
-  type="text"
-  placeholder="Ej: Villa Mercedes"
+          <select
   style={inputStyle}
   value={ciudad}
-  onChange={(e) =>
-    setCiudad(e.target.value)
-  }
-/>
+  onChange={(e) => setCiudad(e.target.value)}
+  disabled={!provincia || cargandoCiudades}
+>
+  <option value="">
+    {!provincia
+      ? "Primero seleccioná una provincia"
+      : cargandoCiudades
+      ? "Cargando localidades..."
+      : "Seleccionar ciudad"}
+  </option>
+
+  {ciudadesDisponibles.map((localidad) => (
+    <option key={localidad.id} value={localidad.nombre}>
+      {localidad.nombre}
+    </option>
+  ))}
+</select>
+
+{errorCiudades && (
+  <p style={{ color: "#ff7777", fontSize: "13px" }}>
+    {errorCiudades}
+  </p>
+)}
         </div>
 
         {/* DIRECCION */}

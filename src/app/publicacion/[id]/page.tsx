@@ -836,6 +836,26 @@ gap: "10px",
             {publicacion.ciudad},{" "}
 {publicacion.provincia}
           </p>
+
+          {publicacion.latitud != null &&
+  publicacion.longitud != null && (
+    <Link
+      href={`/?mapa=${publicacion.id}`}
+      style={{
+        display: "block",
+        marginTop: "16px",
+        padding: "12px",
+        background: "#FF7A00",
+        color: "white",
+        borderRadius: "10px",
+        textAlign: "center",
+        fontWeight: "bold",
+        textDecoration: "none",
+      }}
+    >
+      🗺️ VER EN EL MAPA
+    </Link>
+)}
         </div>
 
         {/* CATEGORIAS */}

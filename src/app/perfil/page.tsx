@@ -576,6 +576,34 @@ reviewId: review?.id ?? null,
 setMisReservas(resultadoFiltrado);
 }
 
+async function eliminarPublicacion(publicationId: string) {
+  const confirmar = window.confirm(
+    "¿Estás seguro de que querés eliminar esta publicación?\n\nLa eliminación será permanente e irreversible."
+  );
+
+  if (!confirmar) return;
+
+  const { error } = await supabase.rpc(
+    "eliminar_publicacion_segura",
+    {
+      p_publication_id: publicationId,
+    }
+  );
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  setMisPublicaciones((prev) =>
+    prev.filter(
+      (pub) => pub.publication_id !== publicationId
+    )
+  );
+
+  alert("La publicación se eliminó correctamente.");
+}
+
 async function cargarMisPublicaciones() {
   const {
     data: { user },
@@ -1836,17 +1864,45 @@ cargarMisReservas();
         }}
       >
         {/* TITULO CLICKABLE */}
-        <Link
-          href={`/publicacion/${pub.publication_id}`}
-          style={{
-            color: "#FF7A00",
-            fontWeight: "bold",
-            fontSize: "18px",
-            textDecoration: "none",
-          }}
-        >
-          {pub.titulo}
-        </Link>
+        {/* TITULO Y BOTON ELIMINAR */}
+<div
+  style={{
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: "12px",
+  }}
+>
+  <Link
+    href={`/publicacion/${pub.publication_id}`}
+    style={{
+      color: "#FF7A00",
+      fontWeight: "bold",
+      fontSize: "18px",
+      textDecoration: "none",
+    }}
+  >
+    {pub.titulo}
+  </Link>
+
+  <button
+    onClick={() =>
+      eliminarPublicacion(pub.publication_id)
+    }
+    title="Eliminar publicación"
+    style={{
+      background: "transparent",
+      border: "none",
+      color: "#ff4d4d",
+      fontSize: "22px",
+      cursor: "pointer",
+      padding: "5px",
+      flexShrink: 0,
+    }}
+  >
+    🗑️
+  </button>
+</div>
 
         <p style={{ color: "#FF7A00", marginTop: "6px" }}>
   ⭐ {(pub.promedioRating ?? 0).toFixed(1)} · {pub.cantidadReviews ?? 0} valoraciones

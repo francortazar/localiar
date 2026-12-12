@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, Suspense, useEffect, useState } from "react";
 import { supabase } from "./lib/supabase";
 import Link from "next/link";
 import Calendar from "../components/Calendar";
@@ -12,10 +12,15 @@ import {
 } from "./lib/interests";
 import { obtenerProvincias } from "./lib/provinces";
 import AdvertisingBanner from "../components/AdvertisingBanner";
+import MapLoader from "../components/MapLoader";
+import { useSearchParams } from "next/navigation";
 
-export default function Home() {
+function HomeContent() {
   const [publicaciones, setPublicaciones] = useState<any[]>([]);
   const [mostrarCalendario, setMostrarCalendario] = useState(false);
+  const [mostrarMapa, setMostrarMapa] = useState(false);
+  const [publicacionSeleccionadaId, setPublicacionSeleccionadaId] = useState<string | null>(null);
+  const searchParams = useSearchParams();
   
   
 const [usuario, setUsuario] = useState<any>(null);
@@ -49,6 +54,15 @@ useEffect(() => {
 useEffect(() => {
   cargarProvincias();
 }, []);
+
+useEffect(() => {
+  const mapaId = searchParams.get("mapa");
+
+  if (mapaId) {
+    setPublicacionSeleccionadaId(mapaId);
+    setMostrarMapa(true);
+  }
+}, [searchParams]);
 
 async function cargarPublicaciones(filters?: any) {
 
@@ -250,7 +264,7 @@ for (
         <div
   style={{
     display: "grid",
-    gridTemplateColumns: "1fr 1fr 1fr",
+    gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
     gap: "10px",
     marginTop: "10px",
     width: "100%",
@@ -385,7 +399,28 @@ for (
   ✖ Limpiar
 </button>
 
+<button
+  onClick={() => setMostrarMapa(!mostrarMapa)}
+  style={{
+    padding: "8px 4px",
+    borderRadius: "10px",
+    border: "1px solid #FF7A00",
+    background: "#FF7A00",
+    color: "white",
+    fontWeight: "bold",
+    cursor: "pointer",
+    fontSize: "11px",
+    whiteSpace: "normal",
+    textAlign: "center",
+    lineHeight: "1.2",
+  }}
+>
+  {mostrarMapa ? "Tarjetas" : "🗺️ Mapa"}
+</button>
+
 </div>
+
+
 <div
   style={{
     display: "flex",
@@ -553,14 +588,30 @@ setFilters({
   <AdvertisingBanner filters={filters} />
 </div>
 
-<div
-  className="grid grid-cols-2 md:grid-cols-4 gap-3"
-  style={{
-    paddingBottom: "140px",
-    paddingLeft: "10px",
-    paddingRight: "10px",
-  }}
->
+{mostrarMapa ? (
+  <div
+    style={{
+      paddingTop: "10px",
+      paddingRight: "10px",
+      paddingBottom: "140px",
+      paddingLeft: "10px",
+    }}
+  >
+    <MapLoader
+  publicaciones={publicacionesFiltradas}
+  publicacionSeleccionadaId={publicacionSeleccionadaId}
+/>
+  </div>
+) : (
+  <div
+    className="grid grid-cols-2 md:grid-cols-4 gap-3"
+    style={{
+      paddingTop: "10px",
+      paddingRight: "10px",
+      paddingBottom: "140px",
+      paddingLeft: "10px",
+    }}
+  >
 
 {publicacionesFiltradas.map((pub, index) => (
   <Fragment key={index}>
@@ -677,6 +728,7 @@ setFilters({
     </Fragment>
 ))}
 </div>
+)}
 
 <footer
   style={{
@@ -733,5 +785,13 @@ setFilters({
 )}
 </footer>
     </main>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<div />}>
+      <HomeContent />
+    </Suspense>
   );
 }
