@@ -73,6 +73,16 @@ const precioNumero = Number(precio.replace(/\./g, "")) || 0;
 
 const montoACobrar = precioNumero - precioNumero * 0.075;
 
+const resguardoNumero =
+  Number(resguardo.replace(/\./g, "")) || 0;
+
+const descuentoResguardo = Math.round(
+  resguardoNumero * 0.0761
+);
+
+const resguardoADevolver =
+  resguardoNumero - descuentoResguardo;
+
 function toggleCategoria(
   categoria: string
 ) {
@@ -703,16 +713,64 @@ onChange={(e) =>
   }}
 />
 
-          <p
-            style={{
-              fontSize: "13px",
-              color: "#aaaaaa",
-              marginTop: "6px",
-            }}
-          >
-            Este monto será retenido por Localiar y devuelto al finalizar
-            la operación si no existen reclamos.
-          </p>
+          <div
+  style={{
+    marginTop: "12px",
+    padding: "14px",
+    background: "#f5f5f5",
+    borderRadius: "10px",
+    border: "1px solid #dddddd",
+    color: "#333333",
+    fontSize: "14px",
+  }}
+>
+  <p style={{ margin: "0 0 8px", fontWeight: "600" }}>
+    Simulación de devolución del resguardo
+  </p>
+
+  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
+    <span>Monto de resguardo:</span>
+    <strong>
+      ${resguardoNumero.toLocaleString("es-AR")}
+    </strong>
+  </div>
+
+  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
+    <span>Costo estimado (7,61%):</span>
+    <strong>
+      -${descuentoResguardo.toLocaleString("es-AR")}
+    </strong>
+  </div>
+
+  <div
+    style={{
+      display: "flex",
+      justifyContent: "space-between",
+      paddingTop: "8px",
+      marginTop: "8px",
+      borderTop: "1px solid #cccccc",
+      fontSize: "15px",
+    }}
+  >
+    <strong>Importe estimado a devolver:</strong>
+    <strong style={{ color: "#16803c" }}>
+      ${resguardoADevolver.toLocaleString("es-AR")}
+    </strong>
+  </div>
+
+  <p
+    style={{
+      fontSize: "11px",
+      color: "#777777",
+      margin: "10px 0 0",
+      lineHeight: "1.4",
+    }}
+  >
+    Estimación basada en una tasa de referencia del 7,61%.
+    El costo final y el importe del reembolso dependen de las
+    condiciones vigentes de Mercado Pago.
+  </p>
+</div>
         </div>
 
         {/* ALIAS DE PAGO */}

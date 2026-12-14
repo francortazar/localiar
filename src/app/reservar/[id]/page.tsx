@@ -341,13 +341,19 @@ console.log("INIT POINT:", datosMercadoPago.init_point);
 
 }
   const alquiler =
-    diasSeleccionados.length * precioDia;
+  diasSeleccionados.length * precioDia;
 
-  const comision =
-    alquiler * 0.075;
+const comision =
+  alquiler * 0.075;
 
-  const total =
-    alquiler + comision + resguardo;
+const resguardoConComision =
+  Math.ceil((resguardo / 0.9239) * 100) / 100;
+
+const costoProcesamientoResguardo =
+  resguardoConComision - resguardo;
+
+const total =
+  alquiler + comision + resguardoConComision;
 
   const [categorias, setCategorias] =
   useState<string[]>([]);  
@@ -650,15 +656,40 @@ const disponible =
         </p>
 
         <p>
-          Resguardo:
-          {" "}
-          <strong>
-            $
-            {resguardo.toLocaleString(
-              "es-AR"
-            )}
-          </strong>
-        </p>
+  Resguardo para Localiar:
+  {" "}
+  <strong>
+    $
+    {resguardo.toLocaleString("es-AR", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}
+  </strong>
+</p>
+
+<p>
+  Costo de procesamiento de Mercado Pago (7,61%):
+  {" "}
+  <strong>
+    +$
+    {costoProcesamientoResguardo.toLocaleString("es-AR", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}
+  </strong>
+</p>
+
+<p>
+  Total de resguardo a pagar:
+  {" "}
+  <strong>
+    $
+    {resguardoConComision.toLocaleString("es-AR", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}
+  </strong>
+</p>
 
         <hr
           style={{

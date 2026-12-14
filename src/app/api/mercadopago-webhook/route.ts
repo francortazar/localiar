@@ -193,19 +193,18 @@ export async function POST(request: Request) {
                 .single()
             ).data?.owner_id,
 
-          amount: intent.total,
-
-          payment_method:
-            "Mercado Pago",
-
-          status:
-            "Aprobado",
-
-          localiar_fee:
-            intent.comision,
-
-          mercado_pago_id:
-            String(payment.id),
+          amount: payment.transaction_amount ?? intent.total,
+payment_method: "Mercado Pago",
+status: "Aprobado",
+localiar_fee: intent.comision,
+mercado_pago_fee:
+  payment.fee_details?.reduce(
+    (total, fee) => total + Number(fee.amount || 0),
+    0
+  ) ?? 0,
+net_received_amount:
+  payment.transaction_details?.net_received_amount ?? null,
+mercado_pago_id: String(payment.id),
 
           mercado_pago_preference_id:
             intent.preference_id,
