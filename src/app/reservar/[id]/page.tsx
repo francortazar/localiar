@@ -645,7 +645,7 @@ const disponible =
         </p>
 
         <p>
-          Comisión:
+          Cargos administrativos:
           {" "}
           <strong>
             $
@@ -656,7 +656,7 @@ const disponible =
         </p>
 
         <p>
-  Resguardo para Localiar:
+  Monto de resguardo:
   {" "}
   <strong>
     $
@@ -668,7 +668,7 @@ const disponible =
 </p>
 
 <p>
-  Costo de procesamiento de Mercado Pago (7,61%):
+  Costo de gestion Mercado Pago (7,61%):
   {" "}
   <strong>
     +$
