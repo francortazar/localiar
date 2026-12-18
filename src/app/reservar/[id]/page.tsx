@@ -346,14 +346,22 @@ console.log("INIT POINT:", datosMercadoPago.init_point);
 const comision =
   alquiler * 0.075;
 
-const resguardoConComision =
-  Math.ceil((resguardo / 0.9239) * 100) / 100;
 
-const costoProcesamientoResguardo =
-  resguardoConComision - resguardo;
+// Subtotal de alquiler, cargos administrativos y resguardo
+const subtotal = alquiler + comision + resguardo;
 
+// Tasa preventiva de Mercado Pago: 7,61%
+const tasaMercadoPago = 0.0761;
+
+// Total necesario para cubrir el costo estimado
 const total =
-  alquiler + comision + resguardoConComision;
+  Math.ceil(
+    (subtotal / (1 - tasaMercadoPago)) * 100
+  ) / 100;
+
+// Costo estimado de gestión de pago
+const costoProcesamiento = total - subtotal;
+
 
   const [categorias, setCategorias] =
   useState<string[]>([]);  
@@ -667,29 +675,21 @@ const disponible =
   </strong>
 </p>
 
+
 <p>
-  Costo de gestion Mercado Pago (7,61%):
+  Gestión de pago Mercado Pago (7,61%):
   {" "}
   <strong>
     +$
-    {costoProcesamientoResguardo.toLocaleString("es-AR", {
+    {costoProcesamiento.toLocaleString("es-AR", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })}
   </strong>
 </p>
 
-<p>
-  Total de resguardo a pagar:
-  {" "}
-  <strong>
-    $
-    {resguardoConComision.toLocaleString("es-AR", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}
-  </strong>
-</p>
+
+
 
         <hr
           style={{

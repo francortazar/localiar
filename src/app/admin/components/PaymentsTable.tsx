@@ -1,8 +1,50 @@
+
+function formatoDinero(valor: number) {
+  return "$" + valor.toLocaleString("es-AR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+function formatoFecha(fecha: string) {
+  if (!fecha) return "-";
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+    return fecha.split("-").reverse().join("/");
+  }
+
+  return new Date(fecha).toLocaleDateString("es-AR");
+}
+
+function formatoFechaHora(fecha: string) {
+  if (!fecha) return "-";
+
+  return new Date(fecha).toLocaleString("es-AR");
+}
+
+function fechaTransferencia(fechas: string[]) {
+  if (!fechas || fechas.length === 0) return "-";
+
+  const ultimaFecha = [...fechas].sort().at(-1);
+
+  if (!ultimaFecha) return "-";
+
+  const fecha = new Date(`${ultimaFecha}T00:00:00Z`);
+
+  fecha.setUTCDate(fecha.getUTCDate() + 2);
+
+  return fecha.toISOString().slice(0, 10)
+    .split("-").reverse().join("/");
+}
+
 export default function PaymentsTable({
   pagos,
 }: {
   pagos: any[];
 }) {
+  const columnas =
+    "150px 200px 170px 240px 150px 170px 150px 150px 140px 220px 170px 150px 160px 180px";
+
   return (
     <div
       style={{
@@ -19,140 +61,191 @@ export default function PaymentsTable({
           fontSize: "22px",
         }}
       >
-        Últimos pagos
+        Pagos por reserva
       </h2>
 
       <div
         style={{
-          display: "grid",
-          gridTemplateColumns: "170px 120px 140px 140px 160px 1fr 1fr 1fr",
-          gap: "15px",
-          fontWeight: "bold",
-          color: "#FF7A00",
-          paddingBottom: "12px",
-          borderBottom: "1px solid #222",
-          marginBottom: "15px",
+          overflowX: "auto",
+          width: "100%",
         }}
       >
-        <div
-  style={{
-    borderRight: "1px solid #222",
-    paddingRight: "10px",
-  }}
->
-  Fecha y hora
-</div>
-        <div style={{
-  borderRight: "1px solid #222",
-  paddingRight: "10px",
-}}>Estado</div>
-        <div style={{
-  borderRight: "1px solid #222",
-  paddingRight: "10px",
-}}>Monto incluye comision</div>
-        <div style={{
-  borderRight: "1px solid #222",
-  paddingRight: "10px",
-}}>Comisión Localiar</div>
-        <div style={{
-  borderRight: "1px solid #222",
-  paddingRight: "10px",
-}}>Método</div>
-        <div style={{
-  borderRight: "1px solid #222",
-  paddingRight: "10px",
-}}>Usuario</div>
-        <div style={{
-  borderRight: "1px solid #222",
-  paddingRight: "10px",
-}}>Propietario</div>
-        <div style={{
-  
-  paddingRight: "10px",
-}}>Publicación</div>
-      </div>
+        <div style={{ minWidth: "2350px" }}>
 
-      {pagos.length === 0 ? (
-  <p
-    style={{
-      color: "#999",
-      margin: 0,
-    }}
-  >
-    Todavía no hay pagos registrados.
-  </p>
-) : (
-  pagos.map((pago) => {
-  const precioBase =
-    Number(pago.amount) / 1.075;
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: columnas,
+              gap: "12px",
+              fontWeight: "bold",
+              color: "#FF7A00",
+              paddingBottom: "15px",
+              borderBottom: "1px solid #333",
+            }}
+          >
+            {[
+              "Fecha de reserva",
+              "Publicación",
+              "Inquilino",
+              "Días reservados",
+              "Total del alquiler",
+              "Ingreso neto Localiar",
+              "Resguardo pagado",
+              "Monto a devolver",
+              "Teléfono",
+              "Email",
+              "Propietario",
+              "Fecha de transferencia",
+              "Monto a transferir",
+              "Alias de transferencia",
+            ].map((titulo) => (
+              <div key={titulo}>{titulo}</div>
+            ))}
+          </div>
 
-  const cobraPropietario =
-    precioBase * 0.925;
+          {pagos.length === 0 ? (
+            <p style={{ color: "#999" }}>
+              Todavía no hay pagos registrados.
+            </p>
+          ) : (
+            pagos.map((pago) => {
+              const intent = pago.intent;
 
-  const comisionLocaliar =
-    Number(pago.amount) -
-    cobraPropietario;
+              const alquiler = Number(
+                intent?.alquiler || 0
+              );
 
-  return (
-    <div
-      key={pago.id}
-      style={{
-        display: "grid",
-        gridTemplateColumns:
-  "170px 120px 140px 140px 160px 1fr 1fr 1fr",
-        gap: "15px",
-        padding: "12px 0",
-        borderBottom: "1px solid #222",
-        color: "white",
-      }}
-    >
-      <div>
-        {new Date(
-          pago.created_at
-        ).toLocaleString("es-AR")}
-      </div>
+              const comision = Number(
+                intent?.comision || 0
+              );
 
-      <div>
-        {pago.status}
-      </div>
+              const resguardo = Number(
+                intent?.resguardo || 0
+              );
 
-      <div>
-        $
-        {Number(
-          pago.amount
-        ).toLocaleString("es-AR")}
-      </div>
+              const costoMercadoPago = Number(
+                pago.mercado_pago_fee || 0
+              );
 
-      <div>
-  $
-  {comisionLocaliar.toLocaleString(
-    "es-AR",
-    {
-      maximumFractionDigits: 0,
-    }
-  )}
-</div>
+              // Distribución proporcional del costo
+              // de Mercado Pago entre los conceptos.
+              const baseDistribucion =
+                alquiler + comision + resguardo;
 
-      <div>
-        {pago.payment_method}
-      </div>
+              const costoMpComision =
+                baseDistribucion > 0
+                  ? costoMercadoPago *
+                    (comision / baseDistribucion)
+                  : 0;
 
-      <div>
-  {pago.tenant?.nombre || "Sin usuario"}
-</div>
+              const ingresoNetoLocaliar =
+                comision - costoMpComision;
 
-      <div>
-  {pago.owner?.nombre || "Sin propietario"}
-</div>
+              // Transferencia al propietario:
+              // alquiler menos la comisión registrada.
+              const montoTransferir =
+                alquiler - comision;
 
-      <div>
-  {pago.publications?.titulo || "Sin publicación"}
-</div>
+              const fechas: string[] =
+                Array.isArray(intent?.fechas)
+                  ? [...intent.fechas].sort()
+                  : [];
+
+              return (
+                <div
+                  key={pago.id}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: columnas,
+                    gap: "12px",
+                    padding: "15px 0",
+                    borderBottom: "1px solid #222",
+                    color: "white",
+                    alignItems: "start",
+                  }}
+                >
+                  <div>
+                    {formatoFechaHora(
+                      intent?.created_at ||
+                      pago.created_at
+                    )}
+                  </div>
+
+                  <div>
+                    {pago.publications?.titulo ||
+                      "Sin publicación"}
+                  </div>
+
+                  <div>
+                    {pago.tenant?.nombre ||
+                      "Sin inquilino"}
+                  </div>
+
+                  <div>
+                    {fechas.length > 0
+                      ? fechas.map((fecha) => (
+                          <div key={fecha}>
+                            {formatoFecha(fecha)}
+                          </div>
+                        ))
+                      : "Sin fechas"}
+                  </div>
+
+                  <div>
+                    {formatoDinero(alquiler)}
+                  </div>
+
+                  <div style={{ color: "#4ade80" }}>
+                    {formatoDinero(ingresoNetoLocaliar)}
+                  </div>
+
+                  <div>
+                    {formatoDinero(resguardo)}
+                  </div>
+
+                  <div>
+                    {formatoDinero(resguardo)}
+                  </div>
+
+                  <div>
+                    {pago.tenant?.telefono || "-"}
+                  </div>
+
+                  <div
+                    style={{
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    {pago.tenant?.email || "-"}
+                  </div>
+
+                  <div>
+                    {pago.owner?.nombre ||
+                      "Sin propietario"}
+                  </div>
+
+                  <div>
+                    {fechaTransferencia(fechas)}
+                  </div>
+
+                  <div>
+                    {formatoDinero(montoTransferir)}
+                  </div>
+
+                  <div
+                    style={{
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    {pago.publications?.alias_pago || "-"}
+                  </div>
+                </div>
+              );
+            })
+          )}
 
         </div>
-  );
-})
-)}
+      </div>
     </div>
   );
 }

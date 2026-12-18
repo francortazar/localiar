@@ -15,7 +15,9 @@ export default function PagosReservasPage() {
 const [fechaHasta, setFechaHasta] = useState("");
 
 const pagosFiltrados = pagos.filter((pago) => {
-  const fechaPago = pago.created_at.split("T")[0];
+  const fechaPago = (
+  pago.intent?.created_at || pago.created_at
+).split("T")[0];
 
   if (
     fechaDesde &&
@@ -100,35 +102,86 @@ function exportarExcel() {
   cargarPagos();
 }, []);
 
+
 async function cargarPagos() {
   const { data, error } = await supabase
     .from("reservation_payments")
     .select(`
-  *,
-  tenant:profiles!tenant_id(
-    nombre
-  ),
-  owner:profiles!owner_id(
-    nombre
-  ),
-  publications(
-    titulo
-  )
-`)
+      *,
+      tenant:profiles!tenant_id(
+        nombre,
+        telefono,
+        email
+      ),
+      owner:profiles!owner_id(
+        nombre
+      ),
+      publications(
+        titulo,
+        alias_pago
+      )
+    `)
     .order("created_at", {
       ascending: false,
     });
 
   if (error) {
-    console.error(
-      "Error cargando pagos:",
-      error
-    );
+    console.error("Error cargando pagos:", error);
     return;
   }
 
-  setPagos(data || []);
+  const operacionIds = [
+    ...new Set(
+      (data || [])
+        .map((pago) => pago.operacion_id)
+        .filter(Boolean)
+    ),
+  ];
+
+  let intents: any[] = [];
+
+  if (operacionIds.length > 0) {
+    const { data: intentsData, error: intentsError } =
+      await supabase
+        .from("reservation_intents")
+        .select(`
+          operacion_id,
+          created_at,
+          fechas,
+          alquiler,
+          comision,
+          resguardo,
+          total
+        `)
+        .in("operacion_id", operacionIds);
+
+    if (intentsError) {
+      console.error(
+        "Error cargando datos de reservas:",
+        intentsError
+      );
+      return;
+    }
+
+    intents = intentsData || [];
+  }
+
+  const intentsPorOperacion = new Map(
+    intents.map((intent) => [
+      intent.operacion_id,
+      intent,
+    ])
+  );
+
+  const pagosCompletos = (data || []).map((pago) => ({
+    ...pago,
+    intent:
+      intentsPorOperacion.get(pago.operacion_id) || null,
+  }));
+
+  setPagos(pagosCompletos);
 }
+
 
   return (
     <main
