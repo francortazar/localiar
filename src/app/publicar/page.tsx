@@ -11,6 +11,7 @@ export default function PublicarPage() {
     const router = useRouter();
     const [precio, setPrecio] = useState("");
     const [resguardo, setResguardo] = useState("");
+    const [publicando, setPublicando] = useState(false);
     const [titulo, setTitulo] = useState("");
 const [descripcion, setDescripcion] = useState("");
 const [provincia, setProvincia] = useState("");
@@ -201,6 +202,7 @@ useEffect(() => {
 }, []);
 
 async function publicar() {
+  if (publicando) return;
 
     if (categorias.length === 0) {
   alert(
@@ -240,6 +242,10 @@ if (aliasPago.trim().length === 0) {
   );
   return;
 }
+
+setPublicando(true);
+
+try {
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -386,6 +392,13 @@ if (imageError) {
 }
 }
   router.push(`/publicacion/${data.id}`);
+
+} catch (error) {
+  console.error("Error al publicar:", error);
+  alert("Ocurrió un error al publicar. Intentá nuevamente.");
+} finally {
+  setPublicando(false);
+}
 }
 async function agregarImagen(
   e: React.ChangeEvent<HTMLInputElement>
@@ -694,10 +707,27 @@ onChange={(e) =>
 
         {/* RESGUARDO */}
 
-        <div>
-          <label>Monto de resguardo *</label>
+<div>
+  <label>Monto de resguardo por contrato *</label>
 
-          <input
+  <p
+    style={{
+      color: "#cccccc",
+      fontSize: "14px",
+      lineHeight: "1.5",
+      marginTop: "6px",
+      marginBottom: "10px",
+    }}
+  >
+    Es el importe que establecés como respaldo para cada reserva.
+    Se podrá utilizar si, al finalizar el contrato, el local no
+    es devuelto en las condiciones previamente acordadas.
+    <strong style={{ color: "#FF7A00" }}>
+      {" "}No es un importe diario: se cobra una sola vez por contrato.
+    </strong>
+  </p>
+
+  <input
   type="text"
   placeholder="$ 0"
   style={inputStyle}
@@ -1067,23 +1097,24 @@ const seleccionado =
         {/* BOTON */}
 
         <button
-        onClick={publicar}
-          style={{
-            background: "#FF7A00",
-            color: "white",
-            border: "none",
-            padding: "16px",
-            borderRadius: "12px",
-            fontSize: "18px",
-            fontWeight: "bold",
-            cursor: "pointer",
-            
-          }}
-          
-        >
-          PUBLICAR
-          
-        </button>
+  onClick={publicar}
+  disabled={publicando}
+  style={{
+    background: publicando ? "#777777" : "#FF7A00",
+    color: "white",
+    border: "none",
+    padding: "16px",
+    borderRadius: "12px",
+    fontSize: "18px",
+    fontWeight: "bold",
+    cursor: publicando ? "not-allowed" : "pointer",
+    opacity: publicando ? 0.8 : 1,
+  }}
+>
+  {publicando
+    ? "⏳ PUBLICANDO... ESPERÁ UN MOMENTO"
+    : "PUBLICAR"}
+</button>
 
                 {/* INFORMACIÓN LEGAL */}
 
