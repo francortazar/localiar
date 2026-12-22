@@ -746,17 +746,33 @@ setFilters({
     zIndex: 1000,
   }}
 >
-  <Link
-  href="/publicar"
+ <button
+  onClick={async () => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      alert(
+        "Para publicar un local, primero tenés que registrarte o iniciar sesión."
+      );
+      window.location.href = "/login";
+      return;
+    }
+
+    window.location.href = "/publicar";
+  }}
   style={{
+    background: "transparent",
+    border: "none",
     color: "white",
     fontSize: "16px",
     fontWeight: "bold",
-    textDecoration: "none",
+    cursor: "pointer",
   }}
 >
   ➕ Publicar
-</Link>
+</button>
 
   {usuario ? (
   <Link
