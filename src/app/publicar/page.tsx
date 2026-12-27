@@ -452,12 +452,12 @@ const [usuario, setUsuario] = useState<any>(null);
       }}
     >
       <div
+  className="home-brand"
   style={{
     display: "flex",
     alignItems: "baseline",
-    gap: "12px",
+    gap: "10px",
     flexWrap: "wrap",
-    marginBottom: "25px",
   }}
 >
   <h1

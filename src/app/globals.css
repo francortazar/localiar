@@ -24,3 +24,9 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+/* Ajustes del encabezado en celulares */
+@media (max-width: 768px) {
+  .home-header {
+    padding: 7px !important;
+  }
+}

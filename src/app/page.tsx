@@ -178,6 +178,7 @@ for (
       }}
     >
       <header
+      className="home-header"
         style={{
           position: "fixed",
           overflow: "visible",
@@ -202,16 +203,18 @@ for (
   style={{
     display: "flex",
     alignItems: "baseline",
-    gap: "10px",
-    flexWrap: "wrap",
+    gap: "5px",
+    flexWrap: "nowrap",
+    whiteSpace: "nowrap",
   }}
 >
   <h1
     style={{
       color: "#FF7A00",
-      fontSize: "24px",
+      fontSize: "20px",
       fontWeight: "bold",
       margin: 0,
+      flexShrink: 0,
     }}
   >
     LOCALIAR
@@ -220,13 +223,14 @@ for (
   <span
     style={{
       color: "#FFFFFF",
-      fontSize: "14px",
+      fontSize: "10px",
       fontWeight: "300",
       fontStyle: "italic",
-      letterSpacing: "0.3px",
+      letterSpacing: "0px",
+      whiteSpace: "nowrap",
     }}
   >
-    alquiler temporal de espacios comerciales
+    alquiler temporal de locales comerciales
   </span>
 </div>
 
@@ -261,163 +265,137 @@ for (
     marginTop: "10px",
   }}
 />
-        <div
+        
+<div
   style={{
     display: "grid",
-    gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
     gap: "10px",
     marginTop: "10px",
     width: "100%",
   }}
 >
-  
   <div style={{ position: "relative" }}>
+    <button
+      onClick={() =>
+        setFilters({
+          ...filters,
+          provincia:
+            filters.provincia === "__open" ? "" : "__open",
+        })
+      }
+      style={{
+        width: "100%",
+        padding: "5px",
+        borderRadius: "10px",
+        border: "1px solid #FF7A00",
+        background: "#0D1F3D",
+        color: "white",
+        fontWeight: "bold",
+        cursor: "pointer",
+        fontSize: "12px",
+      }}
+    >
+      📍 {filters.provincia && filters.provincia !== "__open"
+        ? provincias.find(
+            (p) => p.id === filters.provincia
+          )?.nombre
+        : "provincias"}
+    </button>
+
+    {filters.provincia === "__open" && (
+      <div
+        style={{
+          position: "fixed",
+          top: "150px",
+          left: "12px",
+          right: "12px",
+          background: "#111",
+          border: "1px solid #FF7A00",
+          borderRadius: "10px",
+          zIndex: 9999,
+          maxHeight: "60vh",
+          overflowY: "auto",
+        }}
+      >
+        {[
+          { id: "todas", nombre: "Todas" },
+          ...provincias,
+        ].map((prov) => (
+          <div
+            key={prov.id}
+            onClick={async () => {
+              if (prov.nombre !== "Todas" && filters.provincia !== prov.nombre) {
+                await registrarInteresProvincia(prov.id);
+
+                if (filters.categoria) {
+                  const categoriaSeleccionada = categorias.find(
+                    (c) => c.nombre === filters.categoria
+                  );
+
+                  if (categoriaSeleccionada) {
+                    await registrarInteresMercado(
+                      categoriaSeleccionada.id,
+                      prov.id
+                    );
+                  }
+                }
+              }
+
+              setFilters({
+                ...filters,
+                provincia:
+                  prov.nombre === "Todas" ? "" : prov.id,
+              });
+            }}
+            style={{
+              padding: "10px",
+              cursor: "pointer",
+              borderBottom: "1px solid #222",
+              color: "white",
+            }}
+          >
+            {prov.nombre}
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+
   <button
-    onClick={() =>
-      setFilters({
-        ...filters,
-        provincia:
-          filters.provincia === "__open" ? "" : "__open",
-      })
-    }
+    onClick={() => setMostrarCalendario(true)}
     style={{
-      width: "100%",
-      padding: "10px",
+      padding: "5px",
       borderRadius: "10px",
       border: "1px solid #FF7A00",
       background: "#0D1F3D",
       color: "white",
       fontWeight: "bold",
       cursor: "pointer",
+      fontSize: "12px",
     }}
   >
-    📍 {filters.provincia && filters.provincia !== "__open"
-      ? provincias.find(
-          (p) => p.id === filters.provincia
-        )?.nombre
-      : "Todas"}
+    📅 Fechas
   </button>
 
-  {filters.provincia === "__open" && (
-    <div
-      style={{
-  position: "fixed",
-  top: "150px",
-  left: "12px",
-  right: "12px",
-  background: "#111",
-  border: "1px solid #FF7A00",
-  borderRadius: "10px",
-  zIndex: 9999,
-  maxHeight: "60vh",
-  overflowY: "auto",
-}}
-    >
-      {[
-  { id: "todas", nombre: "Todas" },
-  ...provincias,
-].map((prov) => (
-        <div
-          key={prov.id}
-          onClick={async () => {
-  if (prov.nombre !== "Todas" && filters.provincia !== prov.nombre) {
-  await registrarInteresProvincia(prov.id);
-
-  if (filters.categoria) {
-    const categoriaSeleccionada = categorias.find(
-      (c) => c.nombre === filters.categoria
-    );
-
-    if (categoriaSeleccionada) {
-      await registrarInteresMercado(
-        categoriaSeleccionada.id,
-        prov.id
-      );
-    }
-  }
-}
-
-  setFilters({
-  ...filters,
-  provincia:
-    prov.nombre === "Todas"
-      ? ""
-      : prov.id,
-});
-}}
-          style={{
-            padding: "10px",
-            cursor: "pointer",
-            borderBottom: "1px solid #222",
-            color: "white",
-          }}
-        >
-        {prov.nombre}
-        </div>
-      ))}
-    </div>
-  )}
-</div>
-
-
-
-
   <button
-  onClick={() => setMostrarCalendario(true)}
-  style={{
-    padding: "10px",
-    borderRadius: "10px",
-    border: "1px solid #FF7A00",
-    background: "#0D1F3D",
-    color: "white",
-    fontWeight: "bold",
-    cursor: "pointer",
-  }}
->
-  📅 Fechas
-</button>
-
-<button
-  onClick={() =>
-    setFilters({
-      text: "",
-      provincia: "",
-      categoria: "",
-      fechas: [],
-    })
-  }
-  style={{
-    padding: "10px",
-    borderRadius: "10px",
-    border: "1px solid #FF7A00",
-    background: "#0D1F3D",
-    color: "white",
-    fontWeight: "bold",
-    cursor: "pointer",
-  }}
->
-  ✖ Limpiar
-</button>
-
-<button
-  onClick={() => setMostrarMapa(!mostrarMapa)}
-  style={{
-    padding: "8px 4px",
-    borderRadius: "10px",
-    border: "1px solid #FF7A00",
-    background: "#FF7A00",
-    color: "white",
-    fontWeight: "bold",
-    cursor: "pointer",
-    fontSize: "11px",
-    whiteSpace: "normal",
-    textAlign: "center",
-    lineHeight: "1.2",
-  }}
->
-  {mostrarMapa ? "Tarjetas" : "🗺️ Mapa"}
-</button>
-
+    onClick={() => setMostrarMapa(!mostrarMapa)}
+    style={{
+      padding: "5px",
+      borderRadius: "10px",
+      border: "1px solid #FF7A00",
+      background: "#FF7A00",
+      color: "white",
+      fontWeight: "bold",
+      cursor: "pointer",
+      fontSize: "11px",
+      whiteSpace: "normal",
+      textAlign: "center",
+      lineHeight: "1.2",
+    }}
+  >
+    {mostrarMapa ? "Tarjetas" : "🗺️ Mapa"}
+  </button>
 </div>
 
 
@@ -454,41 +432,41 @@ for (
   {categorias.map((categoria) => (
     <button
       key={categoria.id}
-     onClick={async () => {
-  if (filters.categoria !== categoria.nombre) {
-  await registrarInteresCategoria(categoria.id);
+      onClick={async () => {
+        if (filters.categoria !== categoria.nombre) {
+          await registrarInteresCategoria(categoria.id);
 
-  if (filters.provincia) {
-    const provinciaSeleccionada = provincias.find(
-      (p) => p.nombre === filters.provincia
-    );
+          if (filters.provincia) {
+            const provinciaSeleccionada = provincias.find(
+              (p) => p.nombre === filters.provincia
+            );
 
-    if (provinciaSeleccionada) {
-      await registrarInteresMercado(
-        categoria.id,
-        provinciaSeleccionada.id
-      );
-    }
-  }
-}
+            if (provinciaSeleccionada) {
+              await registrarInteresMercado(
+                categoria.id,
+                provinciaSeleccionada.id
+              );
+            }
+          }
+        }
 
-setFilters({
-  ...filters,
-  categoria:
-    filters.categoria === categoria.id
-      ? ""
-      : categoria.id,
-});
-}}
+        setFilters({
+          ...filters,
+          categoria:
+            filters.categoria === categoria.id
+              ? ""
+              : categoria.id,
+        });
+      }}
       style={{
         whiteSpace: "nowrap",
         padding: "8px 14px",
         borderRadius: "999px",
         border: "1px solid #FF7A00",
         background:
-  filters.categoria === categoria.id
-    ? "#FF7A00"
-    : "transparent",
+          filters.categoria === categoria.id
+            ? "#FF7A00"
+            : "transparent",
         color: "white",
         fontWeight: "bold",
         cursor: "pointer",
@@ -498,6 +476,7 @@ setFilters({
     </button>
   ))}
 </div>
+
 <div
   style={{
     position: "absolute",
@@ -509,9 +488,9 @@ setFilters({
       "linear-gradient(to bottom, #0D1F3D, transparent)",
   }}
 />
-      </header>
+</header>
 
-      {mostrarCalendario && (
+{mostrarCalendario && (
   <div
     onClick={() => setMostrarCalendario(false)}
     style={{
@@ -541,26 +520,26 @@ setFilters({
       </h3>
 
       <Calendar
-  fechasReservadas={[]}
-  fechasDisponibles={[]}
-  disponibilidadTotal={true}
-  selectedDates={filters.fechas}
-  setSelectedDates={(updater: any) =>
-  setFilters((prev) => ({
-    ...prev,
-    fechas:
-      typeof updater === "function"
-        ? updater(prev.fechas)
-        : updater,
-  }))
-}
-/>
+        fechasReservadas={[]}
+        fechasDisponibles={[]}
+        disponibilidadTotal={true}
+        selectedDates={filters.fechas}
+        setSelectedDates={(updater: any) =>
+          setFilters((prev) => ({
+            ...prev,
+            fechas:
+              typeof updater === "function"
+                ? updater(prev.fechas)
+                : updater,
+          }))
+        }
+      />
 
       <button
-  onClick={() => {
-    console.log("Fechas elegidas:", filters.fechas);
-    setMostrarCalendario(false);
-  }}
+        onClick={() => {
+          console.log("Fechas elegidas:", filters.fechas);
+          setMostrarCalendario(false);
+        }}
         style={{
           marginTop: "15px",
           width: "100%",
@@ -577,7 +556,7 @@ setFilters({
   </div>
 )}
 
-      <div
+<div
   style={{
     marginTop: "260px",
     marginBottom: "20px",
@@ -598,13 +577,14 @@ setFilters({
     }}
   >
     <MapLoader
-  publicaciones={publicacionesFiltradas}
-  publicacionSeleccionadaId={publicacionSeleccionadaId}
-/>
+      publicaciones={publicacionesFiltradas}
+      publicacionSeleccionadaId={publicacionSeleccionadaId}
+    />
   </div>
 ) : (
   <div
     className="grid grid-cols-2 md:grid-cols-4 gap-3"
+
     style={{
       paddingTop: "10px",
       paddingRight: "10px",
