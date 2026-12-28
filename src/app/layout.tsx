@@ -1,7 +1,9 @@
+
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "leaflet/dist/leaflet.css";
+import SplashScreen from "./SplashScreen";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,20 +19,20 @@ export const metadata: Metadata = {
   title: "Localiar",
   description: "Localiar - Encontrá y publicá espacios comerciales por hora.",
   icons: {
-  icon: [
-    {
-      url: "/icon-192.png",
-      sizes: "192x192",
-      type: "image/png",
-    },
-    {
-      url: "/icon-512.png",
-      sizes: "512x512",
-      type: "image/png",
-    },
-  ],
-  apple: "/apple-touch-icon.png",
-},
+    icon: [
+      {
+        url: "/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+      },
+      {
+        url: "/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+      },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export default function RootLayout({
@@ -40,10 +42,13 @@ export default function RootLayout({
 }>) {
   return (
     <html
-  lang="es"
+      lang="es"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <SplashScreen />
+        {children}
+      </body>
     </html>
   );
 }
