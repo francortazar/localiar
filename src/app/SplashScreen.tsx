@@ -21,7 +21,7 @@ export default function SplashScreen() {
 
     const timer = setTimeout(() => {
       setVisible(false);
-    }, 2400);
+    }, 3400);
 
     return () => clearTimeout(timer);
   }, []);
