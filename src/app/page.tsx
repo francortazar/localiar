@@ -109,7 +109,22 @@ const publicacionesConRating = await Promise.all(
   })
 );
 
-setPublicaciones(publicacionesConRating);
+// Mezclar aleatoriamente las publicaciones
+const publicacionesMezcladas = [...publicacionesConRating];
+
+for (let i = publicacionesMezcladas.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+
+  [
+    publicacionesMezcladas[i],
+    publicacionesMezcladas[j],
+  ] = [
+    publicacionesMezcladas[j],
+    publicacionesMezcladas[i],
+  ];
+}
+
+setPublicaciones(publicacionesMezcladas);
 
 console.log("FILTERS:", filters);
 
@@ -594,7 +609,7 @@ for (
   >
 
 {publicacionesFiltradas.map((pub, index) => (
-  <Fragment key={index}>
+  <Fragment key={pub.id}>
     <Link
   href={`/publicacion/${pub.id}`}
   style={{
