@@ -378,6 +378,7 @@ if (reservas) {
 
   if (!error && data) {
     setPublicacion(data);
+    console.log("REQUISITOS GUARDADOS EN SUPABASE:", data.requisitos);
 
     await registrarEventoPublicacion(
       data.id,
@@ -897,14 +898,19 @@ gap: "10px",
 
         {/* REQUISITOS */}
 
-        <section style={cardStyle}>
-          <h3 style={titleStyle}>
-            Requisitos
-          </h3>
+{publicacion.requisitos?.length > 0 && (
+  <section style={cardStyle}>
+    <h3 style={titleStyle}>
+      Requisitos
+    </h3>
 
-          <p>✓ Experiencia</p>
-          <p>✓ Seguro</p>
-        </section>
+    {publicacion.requisitos.map((requisito: string) => (
+      <p key={requisito}>
+        ✓ {requisito}
+      </p>
+    ))}
+  </section>
+)}
 
         {/* PRECIO */}
 

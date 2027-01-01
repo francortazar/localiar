@@ -299,8 +299,9 @@ try {
             resguardo.replace(/\./g, "")
           ) || 0,
 
-        disponibilidad_total:
-          diasSeleccionados.length === 0,
+        requisitos,
+disponibilidad_total:
+  diasSeleccionados.length === 0,
       },
     ])
     .select()
@@ -439,6 +440,7 @@ function eliminarImagen(index: number) {
 }
 
 const [categorias, setCategorias] = useState<string[]>([]);
+const [requisitos, setRequisitos] = useState<string[]>([]);
 const [provincias, setProvincias] = useState<any[]>([]);
 const [usuario, setUsuario] = useState<any>(null);
   return (
@@ -634,23 +636,36 @@ onChange={(e) =>
 
         {/* REQUISITOS */}
 
-        <div style={sectionStyle}>
-          <h2 style={sectionTitle}>Requisitos</h2>
+<div style={sectionStyle}>
+  <h2 style={sectionTitle}>Requisitos</h2>
 
-          <div style={checkboxGrid}>
-            {[
-              "Experiencia",
-              "Matrícula",
-              "Título",
-              "Seguro",
-              "Otro",
-            ].map((item) => (
-              <label key={item}>
-                <input type="checkbox" /> {item}
-              </label>
-            ))}
-          </div>
-        </div>
+  <div style={checkboxGrid}>
+    {[
+      "Experiencia",
+      "Matrícula",
+      "Título",
+      "Seguro",
+      "Otro",
+    ].map((item) => (
+      <label key={item}>
+        <input
+          type="checkbox"
+          checked={requisitos.includes(item)}
+          onChange={(e) => {
+            if (e.target.checked) {
+              setRequisitos((prev) => [...prev, item]);
+            } else {
+              setRequisitos((prev) =>
+                prev.filter((requisito) => requisito !== item)
+              );
+            }
+          }}
+        />{" "}
+        {item}
+      </label>
+    ))}
+  </div>
+</div>
 
         {/* PRECIO */}
 
