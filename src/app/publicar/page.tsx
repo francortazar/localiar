@@ -10,6 +10,11 @@ import { useRouter } from "next/navigation";
 export default function PublicarPage() {
     const router = useRouter();
     const [precio, setPrecio] = useState("");
+
+    // Calculadora de precio diario
+    const [calculadoraAbierta, setCalculadoraAbierta] = useState(false);
+    const [alquilerMensual, setAlquilerMensual] = useState("");
+    const [diasAlquiler, setDiasAlquiler] = useState("30");
     const [resguardo, setResguardo] = useState("");
     const [publicando, setPublicando] = useState(false);
     const [titulo, setTitulo] = useState("");
@@ -73,6 +78,18 @@ const offset = primerDiaSemana === 0 ? 6 : primerDiaSemana - 1;
 const precioNumero = Number(precio.replace(/\./g, "")) || 0;
 
 const montoACobrar = precioNumero - precioNumero * 0.075;
+
+const alquilerMensualNumero =
+  Number(alquilerMensual.replace(/\./g, "")) || 0;
+
+const diasAlquilerNumero = Number(diasAlquiler) || 0;
+
+const precioDiarioCalculado =
+  diasAlquilerNumero > 0
+    ? Math.round(
+        (alquilerMensualNumero / diasAlquilerNumero) * 1.075
+      )
+    : 0;
 
 const resguardoNumero =
   Number(resguardo.replace(/\./g, "")) || 0;
@@ -669,25 +686,62 @@ onChange={(e) =>
 
         {/* PRECIO */}
 
-        <div>
-          <label>Precio por día *</label>
+<div>
+  <label>Precio por día *</label>
 
-          <input
-  type="text"
-  placeholder="$ 0"
-  style={inputStyle}
-  value={precio}
-  onChange={(e) => {
-    const valor = e.target.value.replace(/\D/g, "");
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      marginTop: "6px",
+    }}
+  >
+    <input
+      type="text"
+      placeholder="$ 0"
+      style={{
+        ...inputStyle,
+        marginTop: 0,
+        flex: 1,
+        minWidth: 0,
+      }}
+      value={precio}
+      onChange={(e) => {
+        const valor = e.target.value.replace(/\D/g, "");
 
-    setPrecio(
-      valor
-        ? Number(valor).toLocaleString("es-AR")
-        : ""
-    );
-  }}
-/>
-        </div>
+        setPrecio(
+          valor
+            ? Number(valor).toLocaleString("es-AR")
+            : ""
+        );
+      }}
+    />
+
+    <button
+      type="button"
+      onClick={() => setCalculadoraAbierta(true)}
+      title="Calculadora de precio diario"
+      aria-label="Abrir calculadora de precio diario"
+      style={{
+        width: "48px",
+        height: "48px",
+        flexShrink: 0,
+        background: "#0D1F3D",
+        color: "#FF7A00",
+        border: "1px solid #FF7A00",
+        borderRadius: "10px",
+        cursor: "pointer",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontSize: "24px",
+      }}
+    >
+      🧮
+    </button>
+  </div>
+</div>
 
         {/* COBRARAS */}
 
@@ -1275,6 +1329,212 @@ const seleccionado =
         </div>
 
       </div>
+            {/* CALCULADORA DE PRECIO */}
+
+      {calculadoraAbierta && (
+        <div
+          onClick={() => setCalculadoraAbierta(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,0.75)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "20px",
+            zIndex: 2000,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: "100%",
+              maxWidth: "420px",
+              background: "#111111",
+              border: "1px solid #FF7A00",
+              borderRadius: "16px",
+              padding: "22px",
+              color: "white",
+              boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "12px",
+              }}
+            >
+              <h2
+                style={{
+                  color: "#FF7A00",
+                  fontSize: "21px",
+                  margin: 0,
+                }}
+              >
+                🧮 Calculadora
+              </h2>
+
+              <button
+                type="button"
+                onClick={() => setCalculadoraAbierta(false)}
+                style={{
+                  background: "transparent",
+                  color: "white",
+                  border: "none",
+                  fontSize: "25px",
+                  cursor: "pointer",
+                }}
+              >
+                ✕
+              </button>
+            </div>
+
+            <p
+              style={{
+                color: "#cccccc",
+                fontSize: "14px",
+                lineHeight: "1.5",
+                marginBottom: "20px",
+              }}
+            >
+              Esta calculadora es orientativa y te ayuda a estimar
+              cuánto cobrar por día por el alquiler de tu espacio.
+            </p>
+
+            <div style={{ marginBottom: "16px" }}>
+              <label>Alquiler mensual ($)</label>
+
+              <input
+                type="text"
+                inputMode="numeric"
+                placeholder="Ej: 300.000"
+                style={inputStyle}
+                value={alquilerMensual}
+                onChange={(e) => {
+                  const valor = e.target.value.replace(/\D/g, "");
+
+                  setAlquilerMensual(
+                    valor
+                      ? Number(valor).toLocaleString("es-AR")
+                      : ""
+                  );
+                }}
+              />
+            </div>
+
+            <div style={{ marginBottom: "20px" }}>
+              <label>
+                ¿Cuántos días al mes lo vas a alquilar?
+              </label>
+
+              <input
+                type="number"
+                min="1"
+                max="31"
+                placeholder="Entre 1 y 31"
+                style={inputStyle}
+                value={diasAlquiler}
+                onChange={(e) => {
+                  const valor = e.target.value;
+
+                  if (valor === "") {
+                    setDiasAlquiler("");
+                    return;
+                  }
+
+                  const numero = Math.min(
+                    31,
+                    Math.max(1, Number(valor))
+                  );
+
+                  setDiasAlquiler(String(numero));
+                }}
+              />
+            </div>
+
+            <div
+              style={{
+                background: "#0D1F3D",
+                borderRadius: "12px",
+                padding: "16px",
+                marginBottom: "18px",
+                textAlign: "center",
+              }}
+            >
+              <p
+                style={{
+                  color: "#cccccc",
+                  fontSize: "14px",
+                  margin: "0 0 8px",
+                }}
+              >
+                Precio diario orientativo
+              </p>
+
+              <p
+                style={{
+                  color: "#5CFF7A",
+                  fontSize: "26px",
+                  fontWeight: "bold",
+                  margin: 0,
+                }}
+              >
+                {alquilerMensualNumero > 0 &&
+                diasAlquilerNumero > 0
+                  ? `$${precioDiarioCalculado.toLocaleString("es-AR")}`
+                  : "—"}
+              </p>
+
+              <p
+                style={{
+                  color: "#aaaaaa",
+                  fontSize: "12px",
+                  margin: "10px 0 0",
+                }}
+              >
+                Alquiler mensual ÷ días + 7,5%
+              </p>
+            </div>
+
+            <button
+              type="button"
+              disabled={
+                alquilerMensualNumero <= 0 ||
+                diasAlquilerNumero <= 0
+              }
+              onClick={() => {
+                setPrecio(
+                  precioDiarioCalculado.toLocaleString("es-AR")
+                );
+                setCalculadoraAbierta(false);
+              }}
+              style={{
+                width: "100%",
+                background:
+                  alquilerMensualNumero > 0 &&
+                  diasAlquilerNumero > 0
+                    ? "#FF7A00"
+                    : "#555555",
+                color: "white",
+                border: "none",
+                borderRadius: "10px",
+                padding: "14px",
+                fontSize: "16px",
+                fontWeight: "bold",
+                cursor:
+                  alquilerMensualNumero > 0 &&
+                  diasAlquilerNumero > 0
+                    ? "pointer"
+                    : "not-allowed",
+              }}
+            >
+              Usar este precio
+            </button>
+          </div>
+        </div>
+      )}
       <footer
   style={{
     position: "fixed",
